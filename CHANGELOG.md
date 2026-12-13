@@ -1,5 +1,12 @@
 # ultrahtml
 
+## 1.7.1
+
+### Patch Changes
+
+- 9e5a320: Escape `"` in attribute values when rendering, so a single-quoted value that contains `"` can no longer end the value early and add new attributes.
+- 815c67c: Remove redundant jsx-runtime node creation logic and lean on existing `h` function.
+
 ## 1.7.0
 
 ### Minor Changes
