@@ -117,6 +117,35 @@ describe('list selector', () => {
 		);
 		expect(output).toEqual(input);
 	});
+	it('list of compound selectors', async () => {
+		const input = `<h1 class="a">A</h1><h2>B</h2><h2 class="a">C</h2>`;
+		const els = querySelectorAll(parse(input), 'h1.a, h2.a');
+		const output = (await Promise.all(els.map((el) => render(el)))).join('');
+		expect(output).toEqual(`<h1 class="a">A</h1><h2 class="a">C</h2>`);
+	});
+	it('list of complex selectors', async () => {
+		const input = `<div><p>A</p></div><p>B</p><span>C</span>`;
+		const els = querySelectorAll(parse(input), 'div p, span');
+		const output = (await Promise.all(els.map((el) => render(el)))).join('');
+		expect(output).toEqual(`<p>A</p><span>C</span>`);
+	});
+	it('list with a sibling combinator', async () => {
+		const input = `<h1>A</h1><p>B</p><span>C</span>`;
+		const els = querySelectorAll(parse(input), 'h1 + p, span');
+		const output = (await Promise.all(els.map((el) => render(el)))).join('');
+		expect(output).toEqual(`<p>B</p><span>C</span>`);
+	});
+	it('list where an earlier selector matches the ancestor', async () => {
+		const input = `<div><p>A</p></div>`;
+		const els = querySelectorAll(parse(input), 'div, div p');
+		expect(els.map((el) => el.name)).toEqual(['div', 'p']);
+	});
+	it('querySelector with a list of compound selectors', async () => {
+		const input = `<h1>A</h1><h2 class="a">B</h2>`;
+		const el = querySelector(parse(input), 'h1.a, h2.a');
+		expect(el).toBeDefined();
+		expect(await render(el)).toEqual(`<h2 class="a">B</h2>`);
+	});
 });
 
 describe('complex selector', () => {
