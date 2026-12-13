@@ -216,12 +216,15 @@ const selectorToMatch = (sel: string | AST): Matcher => {
 	let selector = typeof sel === 'string' ? parse(sel) : sel;
 	switch (selector?.type) {
 		case 'list': {
-			const matchers = selector.list.map((s: any) => createMatch(s));
+			const matchers = selector.list.map((s: any) => selectorToMatch(s));
 			return (node: Node, parent?: Node, index?: number) => {
+				let matched = false;
+				// Call every matcher, even after one matches: complex
+				// selectors need to see each node to track its ancestors.
 				for (const match of matchers) {
-					if (match(node, parent!)) return true;
+					if (match(node, parent, index)) matched = true;
 				}
-				return false;
+				return matched;
 			};
 		}
 		case 'compound': {
