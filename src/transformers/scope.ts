@@ -108,7 +108,7 @@ function scopeSelector(selector: string, hash: string): string {
 				return `${node.content}:where([data-scope="${hash}"])`;
 			}
 			case 'compound':
-				return `${selector}:where([data-scope="${hash}"])`;
+				return `${toString(node)}:where([data-scope="${hash}"])`;
 			case 'complex': {
 				const { left, right, combinator } = node;
 				return `${scope(left)}${combinator}${scope(right)}`;
@@ -120,6 +120,21 @@ function scopeSelector(selector: string, hash: string): string {
 		}
 	};
 	return scope(ast!);
+}
+
+function toString(node: AST): string {
+	return node.type === 'compound'
+		? node.list.map((s) => s.content).join('')
+		: (node as { content: string }).content;
+}
+
+// Every part of `a > b` gets `[data-scope]` in the CSS, so elements have to be
+// matched against each part on its own.
+function splitComplex(node: AST): AST[] {
+	if (node.type !== 'complex') return [node];
+	return [...splitComplex(node.left), ...splitComplex(node.right)].filter(
+		(part) => !(part.type === 'pseudo-class' && part.name === 'global'),
+	);
 }
 
 function scopeCSS(css: string, hash: string) {
@@ -149,12 +164,10 @@ function getSelectors(css: string) {
 		middleware([
 			(element) => {
 				if (element.type === 'rule') {
-					if (Array.isArray(element.props)) {
-						for (const p of element.props) {
-							selectors.add(p);
+					for (const p of [element.props].flat()) {
+						for (const part of splitComplex(parse(p)!)) {
+							selectors.add(toString(part));
 						}
-					} else {
-						selectors.add(element.props);
 					}
 				}
 			},
