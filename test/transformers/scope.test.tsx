@@ -35,6 +35,14 @@ describe('scope', () => {
 		);
 	});
 
+	it('scopes both sides of a combinator', async () => {
+		const input = `<div class="a"><p class="b">Hi</p></div><style>div.a > p.b { color: red; }</style>`;
+		const output = await transform(input, [scope({ hash: 'XXX' })]);
+		expect(output).toEqual(
+			`<div class="a" data-scope="XXX"><p class="b" data-scope="XXX">Hi</p></div><style>div.a:where([data-scope="XXX"])>p.b:where([data-scope="XXX"]){color:red;}</style>`,
+		);
+	});
+
 	it('keeps :root selector', async () => {
 		const input = `<div>Hello world</div><style>:root { color: red; }</style>`;
 		const output = await transform(input, [scope({ hash: 'XXX' })]);
@@ -46,14 +54,14 @@ describe('scope', () => {
 		const input = `<div><span>Hello</span><span>world</span><span>!</span></div><style>div > * + * { color: red; }</style>`;
 		const output = await transform(input, [scope({ hash: 'XXX' })]);
 		expect(output).toEqual(
-			`<div><span>Hello</span><span>world</span><span>!</span></div><style>div:where([data-scope="XXX"])>*:where([data-scope="XXX"])+*:where([data-scope="XXX"]){color:red;}</style>`,
+			`<div data-scope="XXX"><span data-scope="XXX">Hello</span><span data-scope="XXX">world</span><span data-scope="XXX">!</span></div><style>div:where([data-scope="XXX"])>*:where([data-scope="XXX"])+*:where([data-scope="XXX"]){color:red;}</style>`,
 		);
 	});
 	it('keeps div > :global(* + *) selector', async () => {
 		const input = `<div><span>Hello</span><span>world</span><span>!</span></div><style>div > :global(* + *) { color: red; }</style>`;
 		const output = await transform(input, [scope({ hash: 'XXX' })]);
 		expect(output).toEqual(
-			`<div><span>Hello</span><span>world</span><span>!</span></div><style>div:where([data-scope="XXX"])>* + *{color:red;}</style>`,
+			`<div data-scope="XXX"><span>Hello</span><span>world</span><span>!</span></div><style>div:where([data-scope="XXX"])>* + *{color:red;}</style>`,
 		);
 	});
 });
