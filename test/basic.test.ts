@@ -1,4 +1,4 @@
-import { parse, render, renderSync } from '../src/';
+import { type TextNode, parse, render, renderSync } from '../src/';
 import { describe, expect, it, test } from 'vitest';
 
 test('sanity', () => {
@@ -20,6 +20,14 @@ describe('input === output', () => {
 		const input = `<!--foobar-->`;
 		const output = await render(parse(input));
 		expect(output).toEqual(input);
+	});
+	it('keeps text before a comment', async () => {
+		const input = '<p>a<!-- -->b</p>';
+		const ast = parse(input);
+		expect(
+			ast.children[0].children.map((node: TextNode) => node.value),
+		).toEqual(['a', ' ', 'b']);
+		expect(await render(ast)).toEqual(input);
 	});
 	it('works for text', async () => {
 		const input = `Hmm...`;

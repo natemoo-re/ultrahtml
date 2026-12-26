@@ -242,6 +242,7 @@ export function parse(input: string | ReturnType<typeof html>): any {
 			if (RAW_TAGS.has(parent.name)) {
 				continue;
 			}
+			commitTextNode();
 			tag = {
 				type: COMMENT_NODE,
 				value: bText,
