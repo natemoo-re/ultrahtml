@@ -70,6 +70,30 @@ describe('attributes', () => {
 		} = parse(`<div test a="b" c="1"></div>`);
 		expect(attributes).toMatchObject({ test: '', a: 'b', c: '1' });
 	});
+	it('unquoted', async () => {
+		const {
+			children: [{ attributes }],
+		} = parse(`<input value=yes>`);
+		expect(attributes).toEqual({ value: 'yes' });
+	});
+	it('unquoted mixed with quoted and empty', async () => {
+		const {
+			children: [{ attributes }],
+		} = parse(`<a id=main class="x y" hidden href=/a?b=c title='t'>link</a>`);
+		expect(attributes).toEqual({
+			id: 'main',
+			class: 'x y',
+			hidden: '',
+			href: '/a?b=c',
+			title: 't',
+		});
+	});
+	it('unquoted with whitespace around =', async () => {
+		const {
+			children: [{ attributes }],
+		} = parse(`<div a = 1\n\tb= 2></div>`);
+		expect(attributes).toEqual({ a: '1', b: '2' });
+	});
 	it('with linebreaks', async () => {
 		const {
 			children: [{ attributes }],

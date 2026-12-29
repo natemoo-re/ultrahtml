@@ -127,6 +127,13 @@ function isAttrKeyIdentifier(chr: number): boolean {
 	);
 }
 
+function isWhitespace(chr: number): boolean {
+	return (
+		chr === 32 || // space
+		(chr >= 9 && chr <= 13 && chr !== 11) // tab, newline, form feed, return
+	);
+}
+
 function splitAttrs(str?: string) {
 	let obj: Record<string, string> = {};
 	if (str) {
@@ -180,6 +187,17 @@ function splitAttrs(str?: string) {
 				}
 				currentValue = str.substring(valueStart, closeIndex);
 				currentIndex = closeIndex;
+				state = 'none';
+			} else if (!isWhitespace(currentChar)) {
+				// unquoted value, which ends at the next whitespace
+				const valueStart = currentIndex;
+				while (
+					currentIndex < str.length &&
+					!isWhitespace(str.charCodeAt(currentIndex))
+				) {
+					currentIndex++;
+				}
+				currentValue = str.substring(valueStart, currentIndex);
 				state = 'none';
 			}
 		}
