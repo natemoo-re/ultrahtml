@@ -306,3 +306,24 @@ describe('functional pseudo-class', () => {
 		expect(output).toEqual(`<span id="foo">Hello</span>`);
 	});
 });
+
+describe('combinators with selectors that need the parent', () => {
+	const doc = parse(
+		`<ul><li>1</li><li>2</li><li><b>3</b></li></ul><p><b>4</b></p>`,
+	);
+	const text = (selector: string) =>
+		querySelectorAll(doc, selector).map((n) => n.children[0].value);
+
+	it('matches positional pseudo-classes on the right', () => {
+		expect(text('ul > li:first-child')).toEqual(['1']);
+		expect(text('ul li:nth-child(2)')).toEqual(['2']);
+		expect(text('ul b:only-child')).toEqual(['3']);
+	});
+	it('matches positional pseudo-classes on the left', () => {
+		expect(text('li:first-child + li')).toEqual(['2']);
+		expect(text('li:last-child > b')).toEqual(['3']);
+	});
+	it('matches chains of combinators', () => {
+		expect(text('ul > li > b')).toEqual(['3']);
+	});
+});

@@ -239,12 +239,12 @@ const selectorToMatch = (sel: string | AST): Matcher => {
 			const matchRight = selectorToMatch(right);
 			let leftMatches = new WeakSet();
 			return (node: Node, parent?: Node, i: number = 0) => {
-				if (matchLeft(node)) {
+				if (matchLeft(node, parent, i)) {
 					leftMatches.add(node);
 				} else if (parent && leftMatches.has(parent) && combinator === ' ') {
 					leftMatches.add(node);
 				}
-				if (!matchRight(node)) return false;
+				if (!matchRight(node, parent, i)) return false;
 				switch (combinator) {
 					case ' ': // fall-through
 					case '>':
