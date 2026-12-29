@@ -184,17 +184,17 @@ const createMatch = (selector: AST): Matcher => {
 				if (!node.attributes) return false;
 				const attrs = Object.entries(node.attributes as Record<string, string>);
 				for (let [attr, attrVal] of attrs) {
-					if (caseSensitive === 'i') {
-						value = name.toLowerCase();
-						attrVal = attr.toLowerCase();
-					}
 					if (attr !== name) continue;
 					if (!value) return true;
 					if (
 						(value[0] === '"' || value[0] === "'") &&
 						value[0] === value[value.length - 1]
 					) {
-						value = JSON.parse(value);
+						value = JSON.parse(value) as string;
+					}
+					if (caseSensitive?.toLowerCase() === 'i') {
+						value = value.toLowerCase();
+						attrVal = attrVal.toLowerCase();
 					}
 					if (value) {
 						return getAttributeMatch(selector)(attrVal, value);

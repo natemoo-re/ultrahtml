@@ -41,6 +41,16 @@ describe('type selector', () => {
 		const output = await render(el);
 		expect(output).toEqual(`<h1 data-test="foo">Hello world!</h1>`);
 	});
+	it('case insensitive attribute does not match a different value', async () => {
+		const input = `<h1 data-test="foo">Hello world!</h1>`;
+		expect(querySelectorAll(parse(input), 'h1[data-test="bar" i]')).toEqual([]);
+	});
+	it('case insensitive attribute with other operators', async () => {
+		const doc = parse(`<a href="/Docs/Intro.PDF">a</a><a href="/blog">b</a>`);
+		expect(querySelectorAll(doc, '[href$=".pdf" i]')).toHaveLength(1);
+		expect(querySelectorAll(doc, '[href^="/DOCS" i]')).toHaveLength(1);
+		expect(querySelectorAll(doc, '[href*="BLOG" i]')).toHaveLength(1);
+	});
 	it('compound type attribute =', async () => {
 		const input = `<h1 data-test="foo">Hello world!</h1><h1>No</h1>`;
 		const el = querySelectorAll(parse(input), 'h1[data-test="foo"]')[0];
